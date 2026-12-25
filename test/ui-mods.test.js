@@ -140,6 +140,13 @@ test("specs: flat specs show; with only finished ones that status opens; none sa
   assert.ok(none.ids().includes("specs-empty"));
 });
 
+test("specs: while git still answers, the panel says it is loading, not that there are none", async () => {
+  const ex = async () => new Promise(() => {});
+  const m = await loadMod("mods/apollo-specs", { data: tabsData(), exec: ex });
+  m.render();
+  assert.match(JSON.stringify(m.tree(), (k, v) => (typeof v === "function" ? undefined : v?.__el ? { a: v.__el.args, c: v.__el.children } : v)), /Loading specs…/);
+});
+
 test("specs viewer: reads exactly props.file with props.on and renders its markdown", async () => {
   const file = "/r/docs/specs/pending/x.md";
   const m = await loadMod("mods/apollo-specs", { data: tabsData(), props: { file, on: "devbox" }, files: { [file]: "---\npriority: high\n---\n# X spec\nBody\n" } });

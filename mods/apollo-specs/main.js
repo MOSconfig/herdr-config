@@ -25,7 +25,7 @@ export default class Specs extends View {
     }
     this.list = [];
     this.agents = [];
-    this.loading = false;
+    this.loading = true;
     this.failed = false;
     this.status = null; // the picked status; until then the first one with specs
     this.query = "";
