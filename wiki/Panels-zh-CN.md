@@ -16,7 +16,7 @@ Changes 列出 `git status` 报告的文件，最多 1000 个。每行显示一�
 
 ## Specs
 
-Specs 按状态列出仓库里的 `docs/specs/<status>/*.md` 文件：pending、paused、finished 和 canceled。过滤框匹配标题或路径。单击一个 spec，会在右侧的窗格中打开它。
+Specs 按状态列出仓库 `docs/specs` 里的所有 Markdown 文件：pending、paused、finished 和 canceled。用这些名字命名的文件夹决定状态，例如 `docs/specs/paused/`。其他 spec 使用 frontmatter 里的 `status:` 一行；没有这一行时就是 pending。文件名以日期开头的排在前面，最新的在最上面。没有内容可列出时，面板会说明原因。过滤框匹配标题或路径。单击一个 spec，会在右侧的窗格中打开它。
 
 "Work on it" 会在一个用 agent 命名的新标签页里启动第一个已安装的 agent（优先 Claude），任务是"Work on the spec <path>. Read it first."。只有选中的 spec 正在显示时，它才会用这个 spec；否则用显示的第一个。没有安装任何 agent 时，它会显示一条警告。文件变化时以及每 60 秒刷新一次。
 

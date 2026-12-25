@@ -123,6 +123,30 @@ test("specs: a row opens the viewer pane; Work on it starts the agent", async ()
   ]);
 });
 
+test("specs: flat specs show; with only finished ones that status opens; none says so", async () => {
+  const at = (stdout) => fakeExec({
+    "git --no-optional-locks rev-parse --show-toplevel": { code: 0, stdout: "/r\n", stderr: "" },
+    "find docs/specs -type f -name *.md": { code: stdout ? 0 : 1, stdout, stderr: "" },
+  });
+  const flat = await loadMod("mods/apollo-specs", { data: tabsData(), exec: at("docs/specs/2026-12-25-x-design.md\n"), files: { "/r/docs/specs/2026-12-25-x-design.md": "# X\n" } });
+  await settle(flat);
+  assert.ok(flat.ids().includes("spec-2026-12-25-x-design.md"));
+  assert.ok(!flat.ids().includes("specs-empty"));
+  const done = await loadMod("mods/apollo-specs", { data: tabsData(), exec: at("docs/specs/finished/y.md\n"), files: { "/r/docs/specs/finished/y.md": "# Y\n" } });
+  await settle(done);
+  assert.ok(done.ids().includes("spec-finished/y.md"));
+  const none = await loadMod("mods/apollo-specs", { data: tabsData(), exec: at("") });
+  await settle(none);
+  assert.ok(none.ids().includes("specs-empty"));
+});
+
+test("specs: while git still answers, the panel says it is loading, not that there are none", async () => {
+  const ex = async () => new Promise(() => {});
+  const m = await loadMod("mods/apollo-specs", { data: tabsData(), exec: ex });
+  m.render();
+  assert.match(JSON.stringify(m.tree(), (k, v) => (typeof v === "function" ? undefined : v?.__el ? { a: v.__el.args, c: v.__el.children } : v)), /Loading specs…/);
+});
+
 test("specs viewer: reads exactly props.file with props.on and renders its markdown", async () => {
   const file = "/r/docs/specs/pending/x.md";
   const m = await loadMod("mods/apollo-specs", { data: tabsData(), props: { file, on: "devbox" }, files: { [file]: "---\npriority: high\n---\n# X spec\nBody\n" } });

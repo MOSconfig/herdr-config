@@ -4,7 +4,7 @@ import { h_flex, v_flex, TextView } from "gpui-base";
 import {
   spaces, focused, exec, readTextFile, watchFolder, knownAgents, run, notify, theme, props as herdrProps,
 } from "herdr";
-import { specsRepo, listSpecs, specCounts, filterSpecs, openSpec, workOnIt, workTarget, viewerModel, STATUSES } from "./lib.js";
+import { specsRepo, listSpecs, specCounts, filterSpecs, openSpec, workOnIt, workTarget, viewerModel, emptyText, firstStatus, STATUSES } from "./lib.js";
 import { startRefresh, refreshFollower, SPECS_EVERY } from "./refresh.js";
 
 const FALLBACK = { foreground: "#cfbc97", muted: "#d5c4a1", dim: "#928374", raised: "#1c1f20", hover: "#32302f", selected: "#3c3836",
@@ -25,7 +25,9 @@ export default class Specs extends View {
     }
     this.list = [];
     this.agents = [];
-    this.status = "pending";
+    this.loading = true;
+    this.failed = false;
+    this.status = null; // the picked status; until then the first one with specs
     this.query = "";
     this.sel = null; // the selected spec's path
     this.space = null;
@@ -46,9 +48,9 @@ export default class Specs extends View {
           timer: { every: (ms, fn) => cx.timer.every(ms, () => fn()) },
           reload: async () => {
             const g = ++this.gen;
-            let list = [];
-            try { list = await listSpecs(t.repo, { exec, readTextFile, on: t.on }); } catch { list = []; }
-            if (g === this.gen && follower.key === t.key) this.list = list;
+            let list = [], failed = false;
+            try { list = await listSpecs(t.repo, { exec, readTextFile, on: t.on }); } catch { failed = true; }
+            if (g === this.gen && follower.key === t.key) { this.list = list; this.failed = failed; this.loading = false; }
             redraw = true;
             kick();
           },
@@ -65,6 +67,9 @@ export default class Specs extends View {
         this.repo = repo;
         this.on = on;
         this.list = [];
+        this.loading = !!repo;
+        this.failed = false;
+        this.status = null;
         this.sel = null;
         this.agents = [];
         this.gen += 1; // any list still in flight belongs to the old target
@@ -106,12 +111,13 @@ export default class Specs extends View {
     if (this.p.file) return this.viewer();
     this.follow();
     const counts = specCounts(this.list);
-    const shown = filterSpecs(this.list.filter((s) => s.status === this.status), this.query);
+    const status = this.status ?? firstStatus(this.list);
+    const shown = filterSpecs(this.list.filter((s) => s.status === status), this.query);
     const tab = (s) => {
       let el = h_flex().id(`status-${s}`).h(24).px(8).gap(4).items_center().rounded(6)
         .on_click((_e, cx) => { this.status = s; cx.notify(); })
-        .child(div().text_size(13).font_light().text_color(col(s === this.status ? "foreground" : "muted")).child(`${s} ${counts[s]}`));
-      return s === this.status ? el.bg(col("selected")) : el.hover((x) => x.bg(col("hover")));
+        .child(div().text_size(13).font_light().text_color(col(s === status ? "foreground" : "muted")).child(`${s} ${counts[s]}`));
+      return s === status ? el.bg(col("selected")) : el.hover((x) => x.bg(col("hover")));
     };
     const row = (s) => {
       let el = h_flex().id(rowId(s)).h(28).px(8).gap(8).items_center().rounded(6)
@@ -127,7 +133,10 @@ export default class Specs extends View {
         .on_click(() => this.focus.focus())
         .on_key_down((e, cx) => { this.onKey(e); cx.notify(); })
         .child(div().text_size(13).font_light().text_color(col(this.query ? "foreground" : "dim")).truncate().child(this.query || "Filter specs")))
-      .child(v_flex().id("specs").flex_1().gap(1).overflow_y_scrollbar().children(shown.map(row)))
+      .child(v_flex().id("specs").flex_1().gap(1).overflow_y_scrollbar().children(shown.length ? shown.map(row) : [
+        div().id("specs-empty").px(8).py(6).text_size(13).font_light().text_color(col("muted"))
+          .child(emptyText({ loading: this.loading, failed: this.failed, list: this.list, status, query: this.query })),
+      ]))
       .child(h_flex().id("work-on-it").h(30).px(10).items_center().justify_center().rounded(6).bg(col("accent"))
         .on_click(() => {
           const spec = workTarget(this.sel, shown);
