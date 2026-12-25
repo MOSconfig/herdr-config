@@ -32,7 +32,7 @@ scripts/in-clone.sh bash -c 'for m in mods/apollo-*; do herdr-app check "$m"; do
 
 ## CI
 
-`.github/workflows/ci.yml` 在每次 push 和 pull request 时于 `ubuntu-latest` 上运行，不用任何 secret。它运行 `node --check` 和 JSON 检查、`npm test`、不需要 Herdr 的 `scripts/check.sh` 各部分、在临时克隆中运行的 safe-rm、live（假主目录）和 in-clone 测试，以及对每个脚本运行 `shellcheck`。
+`.github/workflows/ci.yml` 在每个 pull request 和每次推送到 `main` 时于 `ubuntu-latest` 上运行，不用任何 secret。pull request 有新推送时，会取消它较早的运行。它运行 `node --check` 和 JSON 检查、`npm test`、不需要 Herdr 的 `scripts/check.sh` 各部分、在临时克隆中运行的 safe-rm、live（假主目录）和 in-clone 测试，以及对每个脚本运行 `shellcheck`。
 
 ## 发布
 

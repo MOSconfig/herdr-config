@@ -16,6 +16,13 @@ test("CI runs on ubuntu-latest with read-only permissions and no secrets", () =>
   assert.doesNotMatch(y, /secrets\./);
 });
 
+test("CI runs once for each pull request commit and once for main", () => {
+  const y = read();
+  assert.match(y, /^on:\n  push:\n    branches: \[main\]\n  pull_request:\n/m);
+  // Only a pull request's older run is cancelled; every commit on main is checked.
+  assert.match(y, /^concurrency:\n  group: .*github\.event_name == 'pull_request' && github\.ref \|\| github\.sha.*\n  cancel-in-progress: \$\{\{ github\.event_name == 'pull_request' \}\}\n/m);
+});
+
 test("every action is pinned to an exact version tag", () => {
   const uses = [...read().matchAll(/uses:\s*(\S+)/g)].map((m) => m[1]);
   assert.ok(uses.length >= 2);
