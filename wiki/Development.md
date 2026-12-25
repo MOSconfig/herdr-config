@@ -32,7 +32,7 @@ scripts/in-clone.sh bash -c 'for m in mods/apollo-*; do herdr-app check "$m"; do
 
 ## CI
 
-`.github/workflows/ci.yml` runs on `ubuntu-latest` for every push and pull request, with no secrets. It runs `node --check` and the JSON check, `npm test`, the `scripts/check.sh` sections that don't need Herdr, the safe-rm, live (fake home) and in-clone tests inside a temp clone, and `shellcheck` on every script.
+`.github/workflows/ci.yml` runs on `ubuntu-latest` for every pull request and every push to `main`, with no secrets. A new push to a pull request cancels its older run. It runs `node --check` and the JSON check, `npm test`, the `scripts/check.sh` sections that don't need Herdr, the safe-rm, live (fake home) and in-clone tests inside a temp clone, and `shellcheck` on every script.
 
 ## Release
 
