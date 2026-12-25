@@ -50,7 +50,7 @@ Left to right:
   - `apollo-tabs`: tab row, panel buttons and the + menu (as its own popup, `props.menu: "plus"`). Calls `tab.select`, `tab.close`, `tab.next`, `tab.prev`, `tab.new` and `space.new` (unnamed; tab titles are the space's folder or the given name, then `#position`), `layout.show`, `layout.hide`, `layout.select`, `openOverlay`; opens the shipped `worktree` mod. Key commands `last`, `terminal`, `space`.
   - `apollo-pane`: the pane header. Calls `pane.split`, `pane.zoom`, `pane.close` with its own `props().pane`.
   - `apollo-changes`: runs `git status` and `git diff` (with `--no-optional-locks`, and `{on}` for remote spaces). Key command `next`.
-  - `apollo-specs`: lists `docs/specs/*/*.md` with `find` and `readTextFile`; as a pane (`props: {file, on}`) it renders one spec. Calls `pane.split`, `tab.new`, `notify`.
+  - `apollo-specs`: lists `docs/specs/**/*.md` with `find` and `readTextFile`; as a pane (`props: {file, on}`) it renders one spec. Calls `pane.split`, `tab.new`, `notify`.
   - `apollo-status`: read-only status bar.
   - Shipped mods used by name: `files`, `menu`, `worktree`.
 - **Art**: original 24-grid SVG glyphs (`plus`, `gear`, `search`, `panel-close`, `panel-open`, `chevron`, `chevron-down`, `branch`, `pin`, `arc`, `diamond`, `check`, `files`, `changes`, `specs`, `more` (the new-tab plus), `close`, split and zoom icons, the space tiles' `repo`, `home`, `server` and `folder`, the Claude Code `star` (drawn in `#d97757`), the admin shield and the Windows buttons), and the preview `layouts/apollo.svg`. One line weight: 2 with round caps and joins; the status marks 3, with a solid `diamond`; the Windows buttons 2.4 (1 px at 10 px), sharp like Windows' own. Frame icons share one frame: `x 3, y 5, 18 × 14, rx 2.5`. `gear` is two sliders. Sizes: bar icons 16–18 px, marks, branch and chevrons 14 px, tab close and pin 12 px; the Windows buttons 10 px. `test/glyphs.test.js` checks all of this.
@@ -73,5 +73,5 @@ Left to right:
 - The + menu opens under ⊕, right-aligned, and lists only installed agents.
 - Each panel button shows its panel; a second click hides it.
 - In a repo with a staged and edited file, Changes lists it and shows "staged" and "unstaged" diff groups.
-- Specs lists a repo's `docs/specs/pending/*.md`, and a click opens the spec in a pane.
+- Specs lists a repo's `docs/specs/**/*.md`, and a click opens the spec in a pane.
 - `cmd-9` selects the last tab.

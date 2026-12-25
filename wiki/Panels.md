@@ -16,7 +16,7 @@ The list refreshes when files change, and every 10 s. `apollo-changes.next` move
 
 ## Specs
 
-Specs lists the repo's `docs/specs/<status>/*.md` files by status: pending, paused, finished and canceled. The filter matches a title or a path. Click a spec to open it in a pane to the right.
+Specs lists every Markdown file in the repo's `docs/specs`, by status: pending, paused, finished and canceled. A folder with one of these names sets the status, such as `docs/specs/paused/`. Any other spec uses the `status:` line in its frontmatter, or is pending without one. File names that start with a date come first, newest on top. When nothing is listed, the panel says why. The filter matches a title or a path. Click a spec to open it in a pane to the right.
 
 Work on it starts the first installed agent, Claude first, in a new tab named after the agent, with the task "Work on the spec <path>. Read it first." It uses the selected spec only while that spec is shown; otherwise it uses the first one shown. With no agent installed, it shows a warning. The list refreshes on change and every 60 s.
 

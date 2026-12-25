@@ -35,22 +35,41 @@ const titleOf = (body, path) => {
   return h ? h[1] : path.split("/").pop();
 };
 
-// docs/specs/<status>/*.md, read with {on}. Sorted by status, then path.
+// A status folder decides; else the frontmatter's status; else pending.
+const statusOf = (path, meta) => {
+  const own = String(meta.status ?? "").trim().toLowerCase();
+  return [path.split("/")[2], own].find((s) => STATUSES.includes(s)) ?? "pending";
+};
+
+const dateOf = (path) => /^\d{4}-\d\d-\d\d/.exec(path.split("/").pop())?.[0] ?? "";
+
+// Every docs/specs/**/*.md, read with {on}. Sorted by status, then newest date in the file name, then path.
 export async function listSpecs(repo, { exec, readTextFile, on = null }) {
   const r = await exec("find", ["docs/specs", "-type", "f", "-name", "*.md"], { cwd: repo, on });
   if (r.code !== 0 && !r.stdout) return [];
-  const paths = String(r.stdout).split("\n").map((p) => p.replace(/^\.\//, "")).filter((p) => {
-    const parts = p.split("/");
-    return parts.length === 4 && parts[0] === "docs" && parts[1] === "specs" && STATUSES.includes(parts[2]);
-  });
-  paths.sort((a, b) => STATUSES.indexOf(a.split("/")[2]) - STATUSES.indexOf(b.split("/")[2]) || a.localeCompare(b));
+  const paths = String(r.stdout).split("\n").map((p) => p.replace(/^\.\//, "")).filter((p) => p.startsWith("docs/specs/"));
   const out = [];
   for (const path of paths) {
     const file = `${repo.replace(/\/+$/, "")}/${path}`;
-    const { meta, body } = splitFrontmatter(await readTextFile(file, { on }));
-    out.push({ path, file, status: path.split("/")[2], title: titleOf(body, path), priority: meta.priority ?? null });
+    let text = null;
+    try { text = await readTextFile(file, { on }); } catch { /* listed by its file name */ }
+    const { meta, body } = splitFrontmatter(text);
+    out.push({ path, file, status: statusOf(path, meta), title: titleOf(body, path), priority: meta.priority ?? null });
   }
-  return out;
+  return out.sort((a, b) => STATUSES.indexOf(a.status) - STATUSES.indexOf(b.status)
+    || dateOf(b.path).localeCompare(dateOf(a.path)) || a.path.localeCompare(b.path));
+}
+
+// The status shown until the person picks one: pending, unless only others have specs.
+export const firstStatus = (list) => STATUSES.find((s) => list.some((x) => x.status === s)) ?? "pending";
+
+// Why no row is shown.
+export function emptyText({ loading, failed, list, status, query }) {
+  if (loading) return "Loading specs…";
+  if (failed) return "Couldn't read docs/specs.";
+  if (!list.length) return "No specs in docs/specs.";
+  const q = String(query ?? "").trim();
+  return q && list.some((s) => s.status === status) ? `No ${status} specs match "${q}".` : `No ${status} specs.`;
 }
 
 export function specCounts(list) {

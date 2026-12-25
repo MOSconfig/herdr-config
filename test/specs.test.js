@@ -6,7 +6,7 @@ import { recorder } from "./helpers/stubs.js";
 import { realExec, fakeExec } from "./helpers/exec.js";
 import { specsFixture } from "./helpers/fixtures.js";
 import {
-  specsRepo, listSpecs, specCounts, filterSpecs, openSpec, workOnIt, viewerModel, STATUSES,
+  specsRepo, listSpecs, specCounts, filterSpecs, openSpec, workOnIt, viewerModel, emptyText, firstStatus, STATUSES,
 } from "../mods/apollo-specs/lib.js";
 
 function io() {
@@ -49,6 +49,44 @@ test("listSpecs passes {on} to find and every read; title, priority, status", as
   } finally {
     f.cleanup();
   }
+});
+
+test("listSpecs: specs straight in docs/specs are listed, newest date first; frontmatter may set the status", async () => {
+  const files = {
+    "/r/docs/specs/2026-11-08-old-design.md": "# Old\n",
+    "/r/docs/specs/2026-12-25-new-design.md": "# New\n",
+    "/r/docs/specs/2026-12-01-done.md": "---\nstatus: Finished\n---\n# Done\n",
+    "/r/docs/specs/2026-12-02-odd.md": "---\nstatus: someday\n---\n# Odd\n",
+    "/r/docs/specs/paused/wait.md": "---\nstatus: finished\n---\n# Wait\n",
+    "/r/docs/specs/api/nested.md": "# Nested\n",
+  };
+  const ex = fakeExec({ "find docs/specs -type f -name *.md": { code: 0, stdout: `${Object.keys(files).map((f) => f.slice(3)).join("\n")}\n`, stderr: "" } });
+  const list = await listSpecs("/r", { exec: ex, readTextFile: async (f) => files[f] });
+  assert.deepEqual(list.map((s) => [s.status, s.title]), [
+    ["pending", "New"], ["pending", "Odd"], ["pending", "Old"], ["pending", "Nested"],
+    ["paused", "Wait"], ["finished", "Done"],
+  ]);
+});
+
+test("listSpecs: a spec that can't be read keeps its file name and does not hide the others", async () => {
+  const ex = fakeExec({ "find docs/specs -type f -name *.md": { code: 0, stdout: "docs/specs/a.md\ndocs/specs/b.md\n", stderr: "" } });
+  const readTextFile = async (f) => { if (f.endsWith("a.md")) throw new Error("denied"); return "# B\n"; };
+  assert.deepEqual((await listSpecs("/r", { exec: ex, readTextFile })).map((s) => s.title), ["a.md", "B"]);
+});
+
+test("emptyText says why nothing is listed", () => {
+  const one = [{ status: "pending", title: "A", path: "docs/specs/a.md" }];
+  assert.equal(emptyText({ loading: true, list: [], status: "pending", query: "" }), "Loading specs…");
+  assert.equal(emptyText({ failed: true, list: [], status: "pending", query: "" }), "Couldn't read docs/specs.");
+  assert.equal(emptyText({ list: [], status: "pending", query: "" }), "No specs in docs/specs.");
+  assert.equal(emptyText({ list: one, status: "paused", query: "" }), "No paused specs.");
+  assert.equal(emptyText({ list: one, status: "pending", query: "zz" }), 'No pending specs match "zz".');
+});
+
+test("firstStatus: pending when it has specs, else the first status that has any", () => {
+  assert.equal(firstStatus([]), "pending");
+  assert.equal(firstStatus([{ status: "finished" }, { status: "pending" }]), "pending");
+  assert.equal(firstStatus([{ status: "canceled" }, { status: "finished" }]), "finished");
 });
 
 test("listSpecs: no docs/specs gives an empty list", async () => {
