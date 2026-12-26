@@ -73,7 +73,7 @@ export function requirements(L) {
   want("panel hidden", panel.hidden === true);
   want("panel default changes", panel.active === "changes");
   want("panel children", same((panel.children ?? []).map((c) => [c.id, c.content?.mod]),
-    [["files", "files"], ["changes", "apollo-changes"]]));
+    [["files", "files"], ["changes", "changes"]]));
   const status = n("status");
   want("status 24 px", same(status.size, { px: 24 }));
   want("status mod", status.content?.mod === "apollo-status");
@@ -127,14 +127,14 @@ test("mutation check: changing any required value in memory fails the requiremen
   assert.deepEqual(missed, []);
 });
 
-test("every mod is the shipped files mod or an existing mods/<name>/", () => {
+test("every mod is a shipped one (files, changes) or an existing mods/<name>/", () => {
   const mods = [];
   for (const n of walk(layout())) {
     if (n.content?.mod) mods.push(n.content.mod);
     if (n.content?.pane?.header?.content?.mod) mods.push(n.content.pane.header.content.mod);
   }
   assert.ok(mods.length >= 8);
-  for (const m of mods) assert.ok(m === "files" || existsSync(`${root}mods/${m}/mod.json`), m);
+  for (const m of mods) assert.ok(m === "files" || m === "changes" || existsSync(`${root}mods/${m}/mod.json`), m);
 });
 
 test("ids are unique", () => {

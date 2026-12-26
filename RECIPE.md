@@ -31,7 +31,7 @@ Left to right:
 - **Tabs.** Click a pill to select it, × to close it, scroll to move between tabs. ⊕ opens the + menu.
 - **Panel buttons.** Show that panel; click the one already showing to hide it.
 - **Pane header.** On hover it adds split right, split down, zoom and close, for that pane.
-- **Changes.** Click a file to see its diff. `apollo-changes.next` selects the next file and wraps. The list refreshes when files change, and every 10 s.
+- **Changes.** Apollo's own `changes` mod: all changes in one scroll, with comments for an agent. `changes.next` moves to the next file.
 - **Keys.** `cmd-9` selects the last tab. The keymap follows SonicTerm (see `wiki/Keys.md`).
 
 ## Built from
@@ -39,14 +39,14 @@ Left to right:
 - **Layout** `layouts/apollo.json`: a row with `titlebar: "none"`, `traffic_lights: [12, 16]`, theme `{light: "paper", dark: "apollo"}`.
   - `sidebar` column (256 px, `min` 184, `max` 480, `chrome`): `brand` block (48 px, `window_drag`, `apollo-chrome`), `spaces` block (weight 1, `apollo-spaces`), `footer` block (48 px, `apollo-chrome` with `props: {footer: true}`).
   - `main` column (padding 6, gap 6): `card` column (radius 12, 1 px `border`) with `tabs` block (40 px, `window_drag`, `apollo-tabs`) and `work` row; `status` block (24 px, `apollo-status`).
-  - `work` row: `tab` block (`tab: "active"`, pane header `apollo-pane` at 34 px, `lone: true`) and `panel` stack (360 px, `hidden`, `active: "changes"`) of `files` and `apollo-changes`.
+  - `work` row: `tab` block (`tab: "active"`, pane header `apollo-pane` at 34 px, `lone: true`) and `panel` stack (360 px, `hidden`, `active: "changes"`) of `files` and `changes` (`props: {bare: true}`).
 - **Theme** `themes/apollo.json`: terminal colors from the Apollo palette; panel colors `chrome`/`canvas` `#141617`, `surface`/`popover` `#1d2021`, `raised` `#1c1f20`, `hover` `#32302f`, `selected`/`border` `#3c3836`, `input` `#504945`, `foreground` `#cfbc97`, `muted` `#d5c4a1`, `dim`/`idle` `#928374`, `accent`/`working`/`solid` `#fabd2f`, `solid_foreground` `#141617`, `blocked` `#fb4934`, `done` `#b8bb26`.
 - **Mods** (each self-contained; logic in `lib.js`, view in `main.js`):
   - `apollo-chrome`: brand row and footer. Calls `app.settings`, `home()`.
   - `apollo-spaces`: spaces and agents, and the space menu (as its own popup, `props.menu: "space"`). Calls `space.select`, `agent.focus`, `space.new` (unnamed, so the row follows the folder), `space.rename`, `space.move`, `space.close`, `tab.new`, `layout.resize`, `setAgentOrder`, `openOverlay`; opens the shipped `worktree` mod; runs `git` for branch names.
   - `apollo-tabs`: tab row, panel buttons and the + menu (as its own popup, `props.menu: "plus"`). Calls `tab.select`, `tab.close`, `tab.next`, `tab.prev`, `tab.new` and `space.new` (unnamed; tab titles are the space's folder or the given name, then `#position`), `layout.show`, `layout.hide`, `layout.select`, `openOverlay`; opens the shipped `worktree` mod. Key commands `last`, `terminal`, `space`.
   - `apollo-pane`: the pane header. Calls `pane.split`, `pane.zoom`, `pane.close` with its own `props().pane`.
-  - `apollo-changes`: runs `git status` and `git diff` (with `--no-optional-locks`, and `{on}` for remote spaces). Key command `next`.
+  - `apollo-changes`: not in the layout since Apollo 0.2.0 brought its own; runs `git status` and `git diff` (with `--no-optional-locks`, and `{on}` for remote spaces). Key command `next`.
   - `apollo-status`: read-only status bar.
   - Shipped mods used by name: `files`, `menu`, `worktree`.
 - **Art**: original 24-grid SVG glyphs (`plus`, `gear`, `search`, `panel-close`, `panel-open`, `chevron`, `chevron-down`, `branch`, `pin`, `arc`, `diamond`, `check`, `files`, `changes`, `more` (the new-tab plus), `close`, split and zoom icons, the space tiles' `repo`, `home`, `server` and `folder`, the Claude Code `star` (drawn in `#d97757`), the admin shield and the Windows buttons), and the preview `layouts/apollo.svg`. One line weight: 2 with round caps and joins; the status marks 3, with a solid `diamond`; the Windows buttons 2.4 (1 px at 10 px), sharp like Windows' own. Frame icons share one frame: `x 3, y 5, 18 × 14, rx 2.5`. `gear` is two sliders. Sizes: bar icons 16–18 px, marks, branch and chevrons 14 px, tab close and pin 12 px; the Windows buttons 10 px. `test/glyphs.test.js` checks all of this.

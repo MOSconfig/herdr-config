@@ -31,7 +31,7 @@ Herdr 没有这些动作的命令，所以它们没有快捷键：广播输入�
 
 - `apollo-tabs.last` 选中当前空间的最后一个标签页。`cmd-9` 运行它。
 - `apollo-tabs.terminal` 新建一个不命名的终端标签页，`apollo-tabs.space` 新建一个不命名的空间，两者都跟随文件夹（见[侧边栏](Sidebar-zh-CN)）。
-- `apollo-changes.next` 在 Changes 面板中选中下一个文件并显示它的 diff，到末尾后回到开头。可以在 `keys.json` 里绑定，例如在 `global` 里写 `"cmd-alt-n": "apollo-changes.next"`，也可以运行 `herdr-app do apollo-changes.next`。
+- `changes.next` 移到 Changes 面板中的下一个文件，`changes.previous` 移到上一个。可以在 `keys.json` 里绑定，例如在 `global` 里写 `"cmd-alt-n": "changes.next"`，也可以运行 `herdr-app do changes.next`。
 
 ## Windows
 

@@ -88,7 +88,7 @@ test("Keys: every override, cmd-9, the bindable commands and the unbound SonicTe
   const md = read("Keys");
   const over = JSON.parse(readFileSync(join(root, "user/keys.overrides.json"), "utf8"));
   for (const k of Object.keys(over.global)) assert.ok(md.includes(`\`${k}\``), `keys table has ${k}`);
-  for (const c of ["apollo-tabs.last", "apollo-changes.next", "herdr-app do apollo-changes.next", "keys.json"]) assert.ok(md.includes(`\`${c}\``), c);
+  for (const c of ["apollo-tabs.last", "changes.next", "herdr-app do changes.next", "keys.json"]) assert.ok(md.includes(`\`${c}\``), c);
   const unbound = section(md, "Unbound SonicTerm actions");
   for (const a of ["broadcast", "pane resize", "copy mode", "fullscreen", "reload", "quick select"]) assert.match(unbound, new RegExp(a), a);
 });
@@ -100,10 +100,10 @@ test("Sidebar: states, collapse at 184, width bounds, search, folds, the zoom ca
   }
 });
 
-test("Panels: Files, Changes (staged/unstaged, limits) and the + menu", () => {
+test("Panels: Files, Changes (Apollo's own) and the + menu", () => {
   const md = read("Panels");
   for (const h of ["Panel buttons", "Changes", "The + menu"]) assert.ok(section(md, h.replace("+", "\\+")), h);
-  for (const s of ["`staged`", "`unstaged`", "`#3d3f1b`", "`#4e231e`", "1500", "240 px", "220 px", "pointer"]) assert.ok(md.includes(s), s);
+  for (const s of ["`changes`", "0.2.0", "`changes.next`", "220 px", "pointer"]) assert.ok(md.includes(s), s);
 });
 
 test("Windows sections use Apollo's apollo-app command", () => {
