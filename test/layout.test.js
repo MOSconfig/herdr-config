@@ -73,7 +73,7 @@ export function requirements(L) {
   want("panel hidden", panel.hidden === true);
   want("panel default changes", panel.active === "changes");
   want("panel children", same((panel.children ?? []).map((c) => [c.id, c.content?.mod]),
-    [["files", "files"], ["changes", "apollo-changes"], ["specs", "apollo-specs"]]));
+    [["files", "files"], ["changes", "apollo-changes"]]));
   const status = n("status");
   want("status 24 px", same(status.size, { px: 24 }));
   want("status mod", status.content?.mod === "apollo-status");
@@ -133,7 +133,7 @@ test("every mod is the shipped files mod or an existing mods/<name>/", () => {
     if (n.content?.mod) mods.push(n.content.mod);
     if (n.content?.pane?.header?.content?.mod) mods.push(n.content.pane.header.content.mod);
   }
-  assert.ok(mods.length >= 9);
+  assert.ok(mods.length >= 8);
   for (const m of mods) assert.ok(m === "files" || existsSync(`${root}mods/${m}/mod.json`), m);
 });
 

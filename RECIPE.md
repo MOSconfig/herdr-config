@@ -1,6 +1,6 @@
 # Apollo
 
-A dark Herdr layout in the Apollo colors. On the left, a sidebar lists your spaces with their branch and their agents. On the right, a rounded work card holds the tab row, the panes (each with a header) and an optional side panel for Files, Changes or Specs. A thin status bar sits under the card.
+A dark Herdr layout in the Apollo colors. On the left, a sidebar lists your spaces with their branch and their agents. On the right, a rounded work card holds the tab row, the panes (each with a header) and an optional side panel for Files or Changes. A thin status bar sits under the card.
 
 ![Apollo](assets/screenshots/preview.png)
 
@@ -14,14 +14,12 @@ Left to right:
   - **Footer**, 48 px: a 1 px top line and the Settings row (32 px, 18 px icon, 13 px label). It shows no account row and no user name.
 - **Main column**, 6 px padding and gap:
   - **Work card**, radius 12, 1 px `border`, on `background` `#141617`:
-    - **Tab row**, 40 px, draggable: tab pills (28 px, radius 6, program icon, name, status mark; the active pill on `selected` `#3c3836` with a close button), then ⊕ (28×28), then the Files, Changes and Specs buttons.
+    - **Tab row**, 40 px, draggable: tab pills (28 px, radius 6, program icon, name, status mark; the active pill on `selected` `#3c3836` with a close button), then ⊕ (28×28), then the Files and Changes buttons.
     - **Panes**: each pane has a 34 px header, even when it is the only pane: program icon, title (12 px), folder badge, branch glyph and badge, status mark.
-    - **Side panel**, 360 px, hidden at first: Files (Herdr's shipped `files`), Changes or Specs.
+    - **Side panel**, 360 px, hidden at first: Files (Herdr's shipped `files`) or Changes.
   - **Status bar**, 24 px: "This computer" (or the machine), the branch, then on the right "N agents", "N blocked" (in `blocked` `#fb4934` when not 0) and "⌘⇧P commands", all 11.5 px.
 
 **Changes panel.** "N changed" over a file list sized to its rows (26 px each, at most 240 px): a mark (A, M, D, U), the path, and `+n` in `done` `#b8bb26` and `-n` in `blocked`. Under a line, the selected file's name, then its diff: added lines on `#3d3f1b`, removed on `#4e231e`, hunk headers on `raised`, line numbers in `dim`. A file with both staged and unstaged edits shows two groups, labeled "staged" and "unstaged".
-
-**Specs panel.** Status tabs with counts (pending, paused, finished, canceled), a "Filter specs" field, one 28 px row per spec (title and priority) and a full-width "Work on it" button in `accent`.
 
 **+ menu.** A 220 px popup under the + button, right-aligned to it; a hovered row takes the `selected` fill and a 1 px `input` border: Terminal ⌘T, "Start an agent" with each installed agent, New space ⌘N, New worktree…, Open worktree….
 
@@ -34,7 +32,6 @@ Left to right:
 - **Panel buttons.** Show that panel; click the one already showing to hide it.
 - **Pane header.** On hover it adds split right, split down, zoom and close, for that pane.
 - **Changes.** Click a file to see its diff. `apollo-changes.next` selects the next file and wraps. The list refreshes when files change, and every 10 s.
-- **Specs.** Click a spec to open it in a pane to the right. "Work on it" starts the first installed agent (Claude first) in a new tab with the task "Work on the spec <path>. Read it first."; with none installed, it shows a warning. Refreshes on change and every 60 s.
 - **Keys.** `cmd-9` selects the last tab. The keymap follows SonicTerm (see `wiki/Keys.md`).
 
 ## Built from
@@ -42,7 +39,7 @@ Left to right:
 - **Layout** `layouts/apollo.json`: a row with `titlebar: "none"`, `traffic_lights: [12, 16]`, theme `{light: "paper", dark: "apollo"}`.
   - `sidebar` column (256 px, `min` 184, `max` 480, `chrome`): `brand` block (48 px, `window_drag`, `apollo-chrome`), `spaces` block (weight 1, `apollo-spaces`), `footer` block (48 px, `apollo-chrome` with `props: {footer: true}`).
   - `main` column (padding 6, gap 6): `card` column (radius 12, 1 px `border`) with `tabs` block (40 px, `window_drag`, `apollo-tabs`) and `work` row; `status` block (24 px, `apollo-status`).
-  - `work` row: `tab` block (`tab: "active"`, pane header `apollo-pane` at 34 px, `lone: true`) and `panel` stack (360 px, `hidden`, `active: "changes"`) of `files`, `apollo-changes` and `apollo-specs`.
+  - `work` row: `tab` block (`tab: "active"`, pane header `apollo-pane` at 34 px, `lone: true`) and `panel` stack (360 px, `hidden`, `active: "changes"`) of `files` and `apollo-changes`.
 - **Theme** `themes/apollo.json`: terminal colors from the Apollo palette; panel colors `chrome`/`canvas` `#141617`, `surface`/`popover` `#1d2021`, `raised` `#1c1f20`, `hover` `#32302f`, `selected`/`border` `#3c3836`, `input` `#504945`, `foreground` `#cfbc97`, `muted` `#d5c4a1`, `dim`/`idle` `#928374`, `accent`/`working`/`solid` `#fabd2f`, `solid_foreground` `#141617`, `blocked` `#fb4934`, `done` `#b8bb26`.
 - **Mods** (each self-contained; logic in `lib.js`, view in `main.js`):
   - `apollo-chrome`: brand row and footer. Calls `app.settings`, `home()`.
@@ -50,10 +47,9 @@ Left to right:
   - `apollo-tabs`: tab row, panel buttons and the + menu (as its own popup, `props.menu: "plus"`). Calls `tab.select`, `tab.close`, `tab.next`, `tab.prev`, `tab.new` and `space.new` (unnamed; tab titles are the space's folder or the given name, then `#position`), `layout.show`, `layout.hide`, `layout.select`, `openOverlay`; opens the shipped `worktree` mod. Key commands `last`, `terminal`, `space`.
   - `apollo-pane`: the pane header. Calls `pane.split`, `pane.zoom`, `pane.close` with its own `props().pane`.
   - `apollo-changes`: runs `git status` and `git diff` (with `--no-optional-locks`, and `{on}` for remote spaces). Key command `next`.
-  - `apollo-specs`: lists `docs/specs/**/*.md` with `find` and `readTextFile`; as a pane (`props: {file, on}`) it renders one spec. Calls `pane.split`, `tab.new`, `notify`.
   - `apollo-status`: read-only status bar.
   - Shipped mods used by name: `files`, `menu`, `worktree`.
-- **Art**: original 24-grid SVG glyphs (`plus`, `gear`, `search`, `panel-close`, `panel-open`, `chevron`, `chevron-down`, `branch`, `pin`, `arc`, `diamond`, `check`, `files`, `changes`, `specs`, `more` (the new-tab plus), `close`, split and zoom icons, the space tiles' `repo`, `home`, `server` and `folder`, the Claude Code `star` (drawn in `#d97757`), the admin shield and the Windows buttons), and the preview `layouts/apollo.svg`. One line weight: 2 with round caps and joins; the status marks 3, with a solid `diamond`; the Windows buttons 2.4 (1 px at 10 px), sharp like Windows' own. Frame icons share one frame: `x 3, y 5, 18 × 14, rx 2.5`. `gear` is two sliders. Sizes: bar icons 16–18 px, marks, branch and chevrons 14 px, tab close and pin 12 px; the Windows buttons 10 px. `test/glyphs.test.js` checks all of this.
+- **Art**: original 24-grid SVG glyphs (`plus`, `gear`, `search`, `panel-close`, `panel-open`, `chevron`, `chevron-down`, `branch`, `pin`, `arc`, `diamond`, `check`, `files`, `changes`, `more` (the new-tab plus), `close`, split and zoom icons, the space tiles' `repo`, `home`, `server` and `folder`, the Claude Code `star` (drawn in `#d97757`), the admin shield and the Windows buttons), and the preview `layouts/apollo.svg`. One line weight: 2 with round caps and joins; the status marks 3, with a solid `diamond`; the Windows buttons 2.4 (1 px at 10 px), sharp like Windows' own. Frame icons share one frame: `x 3, y 5, 18 × 14, rx 2.5`. `gear` is two sliders. Sizes: bar icons 16–18 px, marks, branch and chevrons 14 px, tab close and pin 12 px; the Windows buttons 10 px. `test/glyphs.test.js` checks all of this.
 
 ## Watch out
 
@@ -73,5 +69,4 @@ Left to right:
 - The + menu opens under ⊕, right-aligned, and lists only installed agents.
 - Each panel button shows its panel; a second click hides it.
 - In a repo with a staged and edited file, Changes lists it and shows "staged" and "unstaged" diff groups.
-- Specs lists a repo's `docs/specs/**/*.md`, and a click opens the spec in a pane.
 - `cmd-9` selects the last tab.

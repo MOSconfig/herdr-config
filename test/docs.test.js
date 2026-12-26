@@ -63,7 +63,7 @@ test("RECIPE has Herdr's six sections in order, from the real files", () => {
   assert.ok(images(first).some((i) => i.src === "assets/screenshots/preview.png"), "the opening has the preview");
   assert.deepEqual(headings(md, 2), ["What you see", "How it behaves", "Built from", "Watch out", "Done when"]);
   const built = section(md, "Built from");
-  for (const m of ["apollo-chrome", "apollo-spaces", "apollo-tabs", "apollo-pane", "apollo-changes", "apollo-specs", "apollo-status", "files"]) {
+  for (const m of ["apollo-chrome", "apollo-spaces", "apollo-tabs", "apollo-pane", "apollo-changes", "apollo-status", "files"]) {
     assert.ok(built.includes(`\`${m}\``), `Built from names ${m}`);
   }
   for (const hex of ["#141617", "#fabd2f", "#3d3f1b", "#4e231e"]) assert.ok(md.includes(hex), hex);

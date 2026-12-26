@@ -4,7 +4,7 @@
 // so scripts/smoke.sh drives the live app with exactly what the mod would do. setShared calls are
 // printed as `# setShared <key> <json>` comments. Any openOverlay or notify call is not a command:
 // it exits 2 (fail closed).
-//   emit.mjs panelClick <files|changes|specs> [--from-state <apollo.json>]
+//   emit.mjs panelClick <files|changes> [--from-state <apollo.json>]
 //   emit.mjs collapse <observed px> <zoom> | expand <saved px> | openSpec <file> [on]
 //   emit.mjs workOnIt <spec path> | spaceMenu <space id>
 import { readFileSync } from "node:fs";
@@ -33,7 +33,7 @@ function readState(path) {
 switch (handler) {
   case "panelClick": {
     const child = a[0];
-    if (!["files", "changes", "specs"].includes(child)) die(`panelClick needs files|changes|specs, got ${child}`);
+    if (!["files", "changes"].includes(child)) die(`panelClick needs files|changes, got ${child}`);
     const i = a.indexOf("--from-state");
     const path = i >= 0 ? a[i + 1] : join(home, "layouts/.state/apollo.json");
     tabs.panelClick(child, tabs.panelState({ layout: null, state: readState(path) }), rec);

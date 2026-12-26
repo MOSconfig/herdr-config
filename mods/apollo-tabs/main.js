@@ -19,7 +19,7 @@ const FALLBACK = {
 const col = (name) => theme()?.[name] ?? FALLBACK[name] ?? name;
 const glyph = (name, size, color) => svg(`mods/apollo-tabs/${name}.svg`).size(size).text_color(col(color));
 const MARKS = { working: "arc", blocked: "diamond", done: "check" };
-const PANELS = [["files", "Files"], ["changes", "Changes"], ["specs", "Specs"]];
+const PANELS = [["files", "Files"], ["changes", "Changes"]];
 const stop = (_e, cx) => cx.stop_propagation(); // the tab row is a window_drag block
 const CLOSE_RED = "#c42b1c"; // the Windows close-button hover
 

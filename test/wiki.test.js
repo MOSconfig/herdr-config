@@ -100,10 +100,10 @@ test("Sidebar: states, collapse at 184, width bounds, search, folds, the zoom ca
   }
 });
 
-test("Panels: Files, Changes (staged/unstaged, limits), Specs (Work on it) and the + menu", () => {
+test("Panels: Files, Changes (staged/unstaged, limits) and the + menu", () => {
   const md = read("Panels");
-  for (const h of ["Panel buttons", "Changes", "Specs", "The + menu"]) assert.ok(section(md, h.replace("+", "\\+")), h);
-  for (const s of ["`staged`", "`unstaged`", "`#3d3f1b`", "`#4e231e`", "1500", "240 px", "220 px", "Work on it", "pointer"]) assert.ok(md.includes(s), s);
+  for (const h of ["Panel buttons", "Changes", "The + menu"]) assert.ok(section(md, h.replace("+", "\\+")), h);
+  for (const s of ["`staged`", "`unstaged`", "`#3d3f1b`", "`#4e231e`", "1500", "240 px", "220 px", "pointer"]) assert.ok(md.includes(s), s);
 });
 
 test("Windows sections use Apollo's apollo-app command", () => {

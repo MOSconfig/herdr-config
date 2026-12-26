@@ -29,10 +29,10 @@ test("panelClick reads .state (P4 paths over the layout defaults) and prints her
     ]);
   });
   withState({ hidden: false }, (p) => {
-    assert.deepEqual(lines(emit("panelClick", "specs", "--from-state", p)), [`herdr-app do layout.select '{"stack":"panel","child":"specs"}'`]);
+    assert.deepEqual(lines(emit("panelClick", "files", "--from-state", p)), [`herdr-app do layout.select '{"stack":"panel","child":"files"}'`]);
   });
-  withState({ hidden: false, active: "specs" }, (p) => {
-    assert.deepEqual(lines(emit("panelClick", "specs", "--from-state", p)), [`herdr-app do layout.hide '{"id":"panel"}'`]);
+  withState({ hidden: false, active: "files" }, (p) => {
+    assert.deepEqual(lines(emit("panelClick", "files", "--from-state", p)), [`herdr-app do layout.hide '{"id":"panel"}'`]);
   });
   withState(undefined, (p) => {
     assert.deepEqual(lines(emit("panelClick", "files", "--from-state", p)), [
