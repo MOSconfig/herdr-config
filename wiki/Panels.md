@@ -8,11 +8,11 @@ The Files and Changes buttons at the right of the tab row each show their panel,
 
 ## Changes
 
-Changes lists the files `git status` reports, up to 1000. Each row has a mark (A, M, D, U), the path, and the added and removed line counts. The list is as tall as its rows, up to 240 px, and the diff starts right below it.
+Changes is Apollo's own `changes` mod: every uncommitted change of the focused pane's repository in one scroll. Long lines wrap, code is colored, and changed words are marked. It needs Apollo 0.2.0 or newer; an older Apollo shows its earlier panel there.
 
-Click a file to see its diff under a header with its name. Added lines sit on `#3d3f1b`, removed lines on `#4e231e`. A file with both staged and unstaged edits shows two groups, labeled `staged` and `unstaged`. A diff stops at 1500 lines and says so.
+Click a line to comment on it, then give the comments to an agent working in the repository: they land in its message box, and you press Enter. Tick a file when you have read it. **Open wide** shows the same review in a tab. Apollo's wiki describes the panel and its keys under [Reviewing changes](https://github.com/ForYouzi/apollo-app/wiki/Usage#reviewing-changes).
 
-The list refreshes when files change, and every 10 s. `apollo-changes.next` moves to the next file.
+`changes.next` and `changes.previous` move to another file. The earlier panel, `apollo-changes`, is still installed as a mod, but the layout does not show it.
 
 ## The + menu
 

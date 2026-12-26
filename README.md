@@ -19,13 +19,13 @@ An original Herdr layout with Apollo colors and a SonicTerm-aligned macOS keymap
 </p>
 
 <p align="center">
-  <b>The Changes panel on a demo repo: one file with staged and unstaged parts.</b>
+  <b>The Changes panel on demo code: a colored diff with changed words marked, and a comment for the agent.</b>
 </p>
 
 ## Highlights
 
 - **Spaces and agents** in a sidebar with branches and status marks. It collapses to 184 px and keeps the names. See [Sidebar](wiki/Sidebar.md).
-- **Changes panel**: diffs with staged and unstaged groups. See [Panels](wiki/Panels.md).
+- **Changes panel**: every uncommitted change in one scroll, with comments you hand to an agent. It needs Apollo 0.2.0 or newer. See [Panels](wiki/Panels.md).
 - **A SonicTerm keymap** for macOS and one for Windows, plus window buttons on Windows. See [Keys](wiki/Keys.md) and [Install](wiki/Install.md).
 - **Agent context**: a hook script tells Claude Code or Copilot CLI that they run in Herdr. See [Agent Context](wiki/Agent-Context.md).
 - **Apollo app icon** for the Dock: `scripts/set-app-icon.sh`. See [Install](wiki/Install.md).

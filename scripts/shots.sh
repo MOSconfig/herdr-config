@@ -111,7 +111,7 @@ wait_for 5 no_overlays || fail "the + menu did not close"
 emit_do panelClick changes || fail "panelClick changes"
 wait_for 3 panel_is false changes || fail "changes panel did not show"
 sleep 3
-herdr-app do apollo-changes.next >/dev/null || fail "apollo-changes.next"
+herdr-app do changes.next >/dev/null || fail "changes.next"
 shot changes 2.5
 
 ww=$(jq '.bounds[2]' "$HERDR_HOME/window.json"); z=$(herdr-app status | jq '.zoom')

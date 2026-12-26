@@ -132,7 +132,10 @@
                       "id": "changes",
                       "type": "block",
                       "content": {
-                        "mod": "apollo-changes"
+                        "mod": "changes",
+                        "props": {
+                          "bare": true
+                        }
                       }
                     }
                   ]

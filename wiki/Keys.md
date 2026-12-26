@@ -31,7 +31,7 @@ Herdr has no command for these, so they have no key: broadcast, pane resize, cop
 
 - `apollo-tabs.last` selects the last tab of the space. `cmd-9` runs it.
 - `apollo-tabs.terminal` makes an unnamed terminal tab and `apollo-tabs.space` an unnamed space, so both follow the folder (see [Sidebar](Sidebar)).
-- `apollo-changes.next` selects the next file in the Changes panel and shows its diff. It wraps at the end. Bind it in `keys.json`, for example `"cmd-alt-n": "apollo-changes.next"` in `global`, or run `herdr-app do apollo-changes.next`.
+- `changes.next` moves to the next file in the Changes panel, and `changes.previous` to the one before. Bind them in `keys.json`, for example `"cmd-alt-n": "changes.next"` in `global`, or run `herdr-app do changes.next`.
 
 ## Windows
 
