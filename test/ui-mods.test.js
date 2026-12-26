@@ -64,9 +64,10 @@ test("panel buttons read persisted state on every click: layout() showing files"
   const m = await loadMod("mods/apollo-tabs", { data: tabsData({ layout: panelTree({ active: "files" }) }) });
   m.click("panel-files");
   await settle(m);
-  m.click("panel-specs");
+  m.click("panel-changes");
   await settle(m);
-  assert.deepEqual(runs(m), [{ name: "layout.hide", args: { id: "panel" } }, { name: "layout.select", args: { stack: "panel", child: "specs" } }]);
+  assert.deepEqual(runs(m), [{ name: "layout.hide", args: { id: "panel" } }, { name: "layout.select", args: { stack: "panel", child: "changes" } }]);
+  assert.ok(!m.ids().includes("panel-specs"), "there is no Specs button");
 });
 
 test("panel buttons fall back to .state when layout() lacks the node", async () => {

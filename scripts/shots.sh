@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC1010 # `herdr-app do` is a subcommand, not a loop keyword
-# A24 (LIVE): captures expanded, collapsed, plus-menu, changes and specs, plus the traffic-light mask, in the
+# A24 (LIVE): captures expanded, collapsed, plus-menu and changes, plus the traffic-light mask, in the
 # owner's window. Fixture spaces (herdr-config, notes) are created, moved ahead of the owner's spaces and
 # selected; every change is temporary (L1 rollback, which also restores the space order). Captures go to
 # OUT, a fresh /private/tmp/apollo-test.* dir printed as `OUT=…`, never into the repo: the person reviews
@@ -114,14 +114,8 @@ sleep 3
 herdr-app do apollo-changes.next >/dev/null || fail "apollo-changes.next"
 shot changes 2.5
 
-emit_do panelClick specs || fail "panelClick specs"
-wait_for 3 panel_is false specs || fail "specs panel did not show"
-sleep 2
-emit_do openSpec "$tmp/herdr-config/docs/specs/pending/fixture.md" || fail "openSpec"
-shot specs 2.5
-
 ww=$(jq '.bounds[2]' "$HERDR_HOME/window.json"); z=$(herdr-app status | jq '.zoom')
-for s in expanded collapsed plus-menu changes specs; do
+for s in expanded collapsed plus-menu changes; do
   printf '%s\n' "$(node "$REPO/scripts/measure.js" "$OUT/$s.png" --window-width "$ww" --zoom "$z" --mask "$OUT/mask.png")" > "$OUT/$s.measure.json"
   echo "measure $s: $(cat "$OUT/$s.measure.json")"
 done

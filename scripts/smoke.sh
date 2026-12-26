@@ -246,15 +246,15 @@ mods_section() {
   emit_do panelClick changes || fail "panelClick changes"
   chk "changes: panel shown with changes" wait_for 3 panel_is false changes
   if [ "$hold" = 1 ]; then echo HOLDING; sleep 600 & echo $! > "$LIVE_DIR/sleeper"; wait $!; fi
-  emit_do panelClick specs || fail "panelClick specs"
-  chk "specs: switched to specs" wait_for 3 panel_is false specs
-  emit_do panelClick specs || fail "panelClick specs again"
-  chk "specs again: panel hidden" wait_for 3 panel_is true specs
+  emit_do panelClick files || fail "panelClick files"
+  chk "files: switched to files" wait_for 3 panel_is false files
+  emit_do panelClick files || fail "panelClick files again"
+  chk "files again: panel hidden" wait_for 3 panel_is true files
   chk "no new errors after panel clicks" errors_ok
   herdr-app do layout.show '{"id":"panel"}' >/dev/null || fail "layout.show panel"
-  chk "loaded visible: specs showing" wait_for 3 panel_is false specs
-  emit_do panelClick specs --from-state "$(STATE_FILE)" || fail "panelClick specs --from-state"
-  chk "loaded visible: a specs click (read from .state) hides it" wait_for 3 panel_is true specs
+  chk "loaded visible: files showing" wait_for 3 panel_is false files
+  emit_do panelClick files --from-state "$(STATE_FILE)" || fail "panelClick files --from-state"
+  chk "loaded visible: a files click (read from .state) hides it" wait_for 3 panel_is true files
 
   herdr-app do pane.split '{"direction":"right"}' >/dev/null || fail "pane.split 1"
   herdr-app do pane.split '{"direction":"right"}' >/dev/null || fail "pane.split 2"

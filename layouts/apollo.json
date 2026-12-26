@@ -134,13 +134,6 @@
                       "content": {
                         "mod": "apollo-changes"
                       }
-                    },
-                    {
-                      "id": "specs",
-                      "type": "block",
-                      "content": {
-                        "mod": "apollo-specs"
-                      }
                     }
                   ]
                 }
